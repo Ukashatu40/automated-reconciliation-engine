@@ -1,0 +1,42 @@
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+        args: ["--maxkb=2048"]
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: no-commit-to-branch
+        args: ["--branch", "main"]
+
+  - repo: https://github.com/psf/black
+    rev: 26.5.1
+    hooks:
+      - id: black
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.8
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (project venv)
+        entry: mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+        args: ["--config-file=pyproject.toml"]
+      - id: golden-gate
+        name: golden dataset gate (pytest -m golden)
+        entry: make golden
+        language: system
+        pass_filenames: false
+        files: ^(src/recon/|config/|data/golden/)

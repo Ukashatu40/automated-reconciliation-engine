@@ -1,0 +1,113 @@
+# docker compose up                  the whole system, empty
+# docker compose --profile demo up   the same, with six weeks of demonstration data
+#
+# Host ports can be moved in .env (POSTGRES_HOST_PORT and friends) if something else has them.
+# The database and Redis are published on this machine only.
+name: recon
+
+x-engine: &engine
+  build:
+    context: .
+    dockerfile: docker/api.Dockerfile
+  image: recon-api
+  env_file:
+    - .env
+  environment:
+    # Built from the POSTGRES_* values unless .env sets DATABASE_URL itself.
+    DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-recon_app}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-recon}}
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-recon}
+      POSTGRES_USER: ${POSTGRES_USER:-recon_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-recon_app} -d ${POSTGRES_DB:-recon}",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+    restart: unless-stopped
+
+  # Brings the schema up to date, then exits. The API waits for it.
+  migrate:
+    <<: *engine
+    command: ["alembic", "upgrade", "head"]
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # Loads the demonstration data once, prints three API keys, then exits.
+  demo:
+    <<: *engine
+    profiles: ["demo"]
+    command: ["python", "-m", "recon.cli.seed", "--story", "--if-empty"]
+    healthcheck:
+      disable: true
+    volumes:
+      - uploads_data:/var/lib/recon/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  api:
+    <<: *engine
+    ports:
+      - "${API_HOST_PORT:-8000}:8000"
+    volumes:
+      - uploads_data:/var/lib/recon/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/live"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+    ports:
+      - "${WEB_HOST_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  uploads_data:

@@ -1,0 +1,231 @@
+{
+  "seed": 20260918,
+  "scale": 100,
+  "records": 33101,
+  "scenarios": 16529,
+  "scores": {
+    "accuracy": 1.0,
+    "speed": 0.4530219089931001,
+    "auditability": 1.0,
+    "resilience": 1.0,
+    "final": 0.8906043817986201
+  },
+  "accuracy": {
+    "scenarios": 16529,
+    "scenarios_correct": 16529,
+    "match_and_exception_accuracy": 1.0,
+    "exception_scenarios": 2028,
+    "exception_scenarios_correct": 2028,
+    "categories_planted": 19,
+    "categories_detected": 19,
+    "category_recall": 1.0,
+    "by_kind": {
+      "exact": {
+        "total": 11500,
+        "ok": 11500
+      },
+      "fuzzy_auto": {
+        "total": 2500,
+        "ok": 2500
+      },
+      "tolerance": {
+        "total": 500,
+        "ok": 500
+      },
+      "fuzzy_review": {
+        "total": 2000,
+        "ok": 2000
+      },
+      "split": {
+        "total": 5,
+        "ok": 5
+      },
+      "netted": {
+        "total": 5,
+        "ok": 5
+      },
+      "category": {
+        "total": 16,
+        "ok": 16
+      },
+      "cross_currency": {
+        "total": 1,
+        "ok": 1
+      },
+      "netted_cross_currency": {
+        "total": 1,
+        "ok": 1
+      },
+      "fx_variance_as_written": {
+        "total": 1,
+        "ok": 1
+      }
+    },
+    "deviations": []
+  },
+  "speed": {
+    "ingest_records_per_minute": 99438,
+    "ingest_target_per_minute": 100000,
+    "exact_records_per_second": 3436,
+    "exact_target_per_second": 50000,
+    "fuzzy_records_per_second": 617,
+    "fuzzy_target_per_second": 2083,
+    "score": 0.4530219089931001,
+    "note": "Rates measured on this run's data volume; small volumes inflate per-record costs."
+  },
+  "auditability": [
+    {
+      "name": "Hash chains verify",
+      "passed": true,
+      "detail": "5 chains"
+    },
+    {
+      "name": "Every chain has an anchor",
+      "passed": true,
+      "detail": "heads can be exported and checked later"
+    },
+    {
+      "name": "Every file ingested is audited",
+      "passed": true,
+      "detail": "17 entries for 17 files"
+    },
+    {
+      "name": "Every exception creation is audited",
+      "passed": true,
+      "detail": "2029 entries for 2029 exceptions"
+    },
+    {
+      "name": "Every run's state changes are audited",
+      "passed": true,
+      "detail": "7 of 7 runs"
+    },
+    {
+      "name": "Audit compliance report passes",
+      "passed": true,
+      "detail": "no findings"
+    }
+  ],
+  "resilience": [
+    {
+      "name": "Truncated file",
+      "situation": "A statement cut off mid-row",
+      "passed": true,
+      "detail": "3524 readable rows kept, the cut row quarantined"
+    },
+    {
+      "name": "Corrupt encoding",
+      "situation": "Invalid UTF-8 bytes in a CSV",
+      "passed": true,
+      "detail": "refused with UnicodeDecodeError, nothing stored"
+    },
+    {
+      "name": "Binary garbage",
+      "situation": "A file that is not text at all",
+      "passed": true,
+      "detail": "refused with UnicodeDecodeError, nothing stored"
+    },
+    {
+      "name": "Format change",
+      "situation": "A bank drops a mapped column overnight (B4.1)",
+      "passed": true,
+      "detail": "refused with FormatChangeDetectedError, nothing stored"
+    },
+    {
+      "name": "Duplicate settlement file",
+      "situation": "The same content sent twice (B4.4)",
+      "passed": true,
+      "detail": "refused with DuplicateFileError, nothing stored"
+    },
+    {
+      "name": "External entity",
+      "situation": "A CAMT.053 file that tries to read a local file",
+      "passed": true,
+      "detail": "the entity was never resolved; the local file's contents did not appear"
+    },
+    {
+      "name": "Entity expansion",
+      "situation": "A billion-laughs XML document",
+      "passed": true,
+      "detail": "refused with CAMT053ParseError, nothing stored"
+    },
+    {
+      "name": "Concurrent runs",
+      "situation": "Two reconciliations for one bank at once",
+      "passed": true,
+      "detail": "the second run for the same bank was refused; the first is untouched"
+    },
+    {
+      "name": "Database error",
+      "situation": "A write fails mid-transaction",
+      "passed": true,
+      "detail": "the failed write was rolled back alone and the session carried on"
+    },
+    {
+      "name": "Cache outage",
+      "situation": "Redis is unreachable (simulated network failure)",
+      "passed": true,
+      "detail": "with Redis unreachable, reads miss and the rate limiter fails open"
+    }
+  ],
+  "xp": {
+    "ingestion": 200,
+    "matching": 100,
+    "exception_handling": 250
+  },
+  "badges": [
+    {
+      "name": "First Parse",
+      "tier": "Bronze",
+      "earned": true,
+      "evidence": "33101 records parsed"
+    },
+    {
+      "name": "First Match",
+      "tier": "Bronze",
+      "earned": true,
+      "evidence": "exact matches made"
+    },
+    {
+      "name": "Exception Spotter",
+      "tier": "Bronze",
+      "earned": true,
+      "evidence": "19 categories detected"
+    },
+    {
+      "name": "Format Whisperer",
+      "tier": "Bronze",
+      "earned": true,
+      "evidence": "every supported format parsed: CAMT053, CSV, MT940"
+    },
+    {
+      "name": "Audit Trail Complete",
+      "tier": "Silver",
+      "earned": true,
+      "evidence": "every audit check passed"
+    },
+    {
+      "name": "Fuzzy Logic Master",
+      "tier": "Silver",
+      "earned": true,
+      "evidence": "every planted fuzzy case routed correctly"
+    },
+    {
+      "name": "Zero Exception Leak",
+      "tier": "Gold",
+      "earned": true,
+      "evidence": "2028 of 2028 planted exceptions caught"
+    },
+    {
+      "name": "Database Architect",
+      "tier": "Gold",
+      "earned": true,
+      "evidence": "2 partitioned tables"
+    },
+    {
+      "name": "Speed Demon",
+      "tier": "Silver",
+      "earned": false,
+      "evidence": "needs a run of 100,000 records or more"
+    }
+  ]
+}

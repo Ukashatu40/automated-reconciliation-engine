@@ -1,0 +1,22 @@
+# Render blueprint for the engine. The database is Neon and the dashboard is on Vercel:
+# see "Hosted" in docs/DEPLOYMENT.md.
+services:
+  - type: web
+    name: reconciliation-engine
+    runtime: docker
+    plan: free
+    region: frankfurt # keep it next to the Neon project
+    dockerfilePath: ./docker/api.Dockerfile
+    # Does not touch the database, so Neon can sleep.
+    healthCheckPath: /health/live
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: DATABASE_URL
+        sync: false # asked for once, in Render
+      - key: RECON_KEEP_FILES_IN_DATABASE # the disk is wiped on every restart
+        value: "1"
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: DB_MAX_OVERFLOW
+        value: "10"

@@ -1,0 +1,66 @@
+.filters {
+  display: grid;
+  gap: var(--space-4);
+}
+.filters__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4);
+}
+.search {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+.filters .toolbar .field {
+  width: 9.75rem;
+}
+.table .pick {
+  width: 2.5rem;
+  padding-right: 0;
+}
+.pick input {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.row-who {
+  display: block;
+  padding-left: 1rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.row-who:empty {
+  display: none;
+}
+.assignbar {
+  position: sticky;
+  top: var(--space-3);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--raised);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-2);
+}
+.assignbar > strong {
+  align-self: center;
+}
+.assignbar .field {
+  flex: 1 1 11rem;
+  max-width: 16rem;
+}
+@media (max-width: 48rem) {
+  .row-who.narrow-only {
+    display: block;
+  }
+  .table .pick + td {
+    padding-left: var(--space-2);
+  }
+}

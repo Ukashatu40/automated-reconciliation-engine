@@ -1,0 +1,24 @@
+# Indian holidays, 2027, from the Central Government gazetted list for Delhi (DoPT O.M.
+# F. No. 12/2/2023-JCA, 16 July 2026, as reproduced by staffnews.in). The RBI had not published
+# its own 2027 bank holiday matrix when this file was written: check it against that list once
+# it is out. Id-ul-Fitr, Bakri Id, Muharram and Milad-un-Nabi depend on the moon and can move by
+# a day. Holidays that fall on a weekend are listed for completeness.
+calendar: in
+year: 2027
+holidays:
+  - { date: "2027-01-26", name: Republic Day }
+  - { date: "2027-03-10", name: Id-ul-Fitr }
+  - { date: "2027-03-23", name: Holi }
+  - { date: "2027-03-26", name: Good Friday }
+  - { date: "2027-04-15", name: Ram Navami }
+  - { date: "2027-04-19", name: Mahavir Jayanti }
+  - { date: "2027-05-17", name: Bakri Id }
+  - { date: "2027-05-20", name: Buddha Purnima }
+  - { date: "2027-06-16", name: Muharram }
+  - { date: "2027-08-15", name: Independence Day and Milad-un-Nabi }
+  - { date: "2027-08-25", name: Janmashtami }
+  - { date: "2027-10-02", name: Gandhi Jayanti }
+  - { date: "2027-10-09", name: Dussehra }
+  - { date: "2027-10-29", name: Diwali }
+  - { date: "2027-11-14", name: Guru Nanak Jayanti }
+  - { date: "2027-12-25", name: Christmas }

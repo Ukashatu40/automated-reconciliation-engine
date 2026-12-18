@@ -1,0 +1,83 @@
+name: browser
+
+on:
+  push:
+    branches: [main, "feature/**", "fix/**", "wp*/**"]
+  pull_request:
+
+concurrency:
+  group: browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The built dashboard in a real browser, against the engine and its demonstration data.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: recon_app
+          POSTGRES_PASSWORD: ci-password
+          POSTGRES_DB: recon
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U recon_app -d recon"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql+psycopg://recon_app:ci-password@localhost:5432/recon
+      REDIS_URL: redis://localhost:6379/0
+      RECON_UPLOAD_DIR: ${{ github.workspace }}/uploads
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install the engine
+        run: pip install -c constraints.txt -e .
+      - name: Install and build the dashboard
+        working-directory: frontend
+        run: npm ci && npm run build && npx playwright install --with-deps chromium
+      - name: Migrate, and play the demonstration data through the engine
+        run: |
+          mkdir -p "$RECON_UPLOAD_DIR"
+          alembic upgrade head
+          python -m recon.cli.seed --story --days 12 > seed.out
+          key="$(sed -n 's/.*seed-analyst: *\([^ ]*\).*/\1/p' seed.out)"
+          rm seed.out
+          test -n "$key"
+          echo "::add-mask::$key"
+          echo "RECON_E2E_KEY=$key" >> "$GITHUB_ENV"
+      - name: Start the engine
+        run: |
+          nohup uvicorn recon.api.main:app --port 8000 --log-level warning > engine.log 2>&1 &
+          timeout 60 sh -c 'until curl -fsS localhost:8000/health/live; do sleep 1; done'
+      - name: Browser tests
+        working-directory: frontend
+        run: npm run e2e
+      - name: Engine log
+        if: failure()
+        run: cat engine.log
+      - name: Upload the failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: browser-failures
+          path: frontend/test-results
+          retention-days: 5

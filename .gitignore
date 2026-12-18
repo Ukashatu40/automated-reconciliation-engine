@@ -1,0 +1,49 @@
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.python-version
+
+# tooling
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+text.txt
+# secrets and local config
+.env
+.env.*
+!.env.example
+.claude/
+
+# data: generated and sample payloads never enter git
+data/samples/*
+!data/samples/.gitkeep
+data/golden/*.csv
+data/golden/*.sta
+data/golden/*.xml
+uploads/
+*.sqlite3
+
+# node / frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/test-results/
+
+# ide / os
+.idea/
+.vscode/
+.DS_Store
+
+
+# generated code documentation (make docs); built in CI as an artifact
+/docs/code/
