@@ -78,7 +78,7 @@ Both are public, through the API (`:8000`) and through the dashboard's proxy (`:
 
 | Part | Where | Set up by |
 | --- | --- | --- |
-| Dashboard | Vercel | `frontend/vercel.mjs` |
+| Dashboard | Vercel | `frontend/vercel.json` |
 | Engine | Render, from `docker/api.Dockerfile` | `render.yaml` |
 | Database | Neon, PostgreSQL 15 or newer | `make deploy-data` |
 
@@ -100,9 +100,8 @@ limiter live in the engine process, which is right for a single instance.
    that belong to a named user are replaced with the rest.
 3. **Render.** New, Blueprint, this repository. It asks for `DATABASE_URL`: the Neon string. When it is
    live, `https://<service>.onrender.com/health/ready` answers `"database":"ok"`.
-4. **Vercel.** Import this repository with `frontend` as the root directory and one environment variable,
-   `RECON_API_URL`: the Render address. Without it the build stops and says so. Changing it needs a
-   redeploy.
+4. **Vercel.** Write the Render address into the two `destination` lines of `frontend/vercel.json`, push,
+   and import this repository with `frontend` as the root directory. No environment variables are needed.
 
 A push to `main` deploys both. Migrations do not run by themselves: before pushing one, run
 `docker run --rm -e DATABASE_URL recon-api alembic upgrade head` with Neon's direct address (the one

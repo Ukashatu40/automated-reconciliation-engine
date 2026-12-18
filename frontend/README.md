@@ -59,7 +59,7 @@ they match and broken when they do not.
   "Keep the key for this tab" uses `sessionStorage`, which dies with the tab. After 15 minutes
   without input the key and every cached response are discarded and the lock screen returns. A 401
   from any call locks the desk at once (a revoked key or deactivated user stops working immediately).
-- **One origin.** nginx (on Vercel, `vercel.mjs`) serves the site and forwards `/api` and `/health` to the engine, so there is
+- **One origin.** nginx (on Vercel, `vercel.json`) serves the site and forwards `/api` and `/health` to the engine, so there is
   no CORS configuration and the key never crosses an origin. Requests use `credentials: 'omit'`,
   `cache: 'no-store'` and `referrerPolicy: 'no-referrer'`.
 - **Strict CSP** (`default-src 'self'`, no inline script, no third-party origins), plus
