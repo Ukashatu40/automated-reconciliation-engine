@@ -1,27 +1,10 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import nginxHeaders from '../security-headers.conf?raw'
-
-interface Rule {
-  source: string
-  headers: { key: string; value: string }[]
-}
-interface VercelConfig {
-  rewrites: { source: string; destination: string }[]
-  headers: Rule[]
-}
-
-async function load(address: string): Promise<VercelConfig> {
-  vi.resetModules()
-  vi.stubEnv('RECON_API_URL', address)
-  const path = '../vercel.mjs'
-  const module = (await import(/* @vite-ignore */ path)) as { config: VercelConfig }
-  return module.config
-}
+import config from '../vercel.json'
 
 describe('the Vercel configuration', () => {
-  it('sends the security headers nginx sends', async () => {
-    const { headers } = await load('https://engine.example')
-    const sent = headers.find((rule) => rule.source === '/(.*)')?.headers
+  it('sends the security headers nginx sends', () => {
+    const sent = config.headers.find((rule) => rule.source === '/(.*)')?.headers
     const expected = [...nginxHeaders.matchAll(/^add_header (\S+) "(.*)" always;$/gm)].map(
       ([, key, value]) => ({ key, value }),
     )
@@ -29,16 +12,11 @@ describe('the Vercel configuration', () => {
     expect(sent).toEqual(expected)
   })
 
-  it('forwards the API to the engine, whatever the address ends with', async () => {
-    const { rewrites } = await load('https://engine.example/')
-    expect(rewrites[0]).toEqual({
-      source: '/api/:path*',
-      destination: 'https://engine.example/api/:path*',
-    })
-  })
-
-  it('refuses to build without a secure engine address', async () => {
-    await expect(load('')).rejects.toThrow('Set RECON_API_URL')
-    await expect(load('http://engine.example')).rejects.toThrow('https://')
+  it('forwards the API and the health checks to one engine, over https', () => {
+    const [api, health] = config.rewrites.map((rule) => rule.destination)
+    const engine = new URL(api ?? '').origin
+    expect(engine).toMatch(/^https:/)
+    expect(api).toBe(`${engine}/api/:path*`)
+    expect(health).toBe(`${engine}/health/:path*`)
   })
 })
